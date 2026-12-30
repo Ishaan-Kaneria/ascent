@@ -132,3 +132,55 @@ def test_autobuild_ignores_stale_activity():
                                   await shouldRebuild({ generated_at: 50, cf_rating: 1000 }, cf, null, 200, 0)]));
     """)
     assert res[0]["rebuild"] is False and res[1]["rebuild"] is True
+
+
+COACH = """
+const { default: coach } = await import("./coach.mjs");
+const token="example-owner-code-at-least-24";
+process.env.ASCENT_AI_KEY="provider-secret";
+process.env.ASCENT_COACH_TOKEN=token;
+process.env.ASCENT_AI_MODELS="small, large";
+process.env.ASCENT_AI_BASE_URL="https://example.org/v1/";
+const send = (patch={}, access=token) => coach(new Request("https://site/api/coach", {
+  method:"POST",headers:{authorization:"Bearer "+access,"content-type":"application/json"},
+  body:JSON.stringify({model:"large",messages:[{role:"user",content:"hint"}],context:{level:1300},...patch})
+}));
+"""
+
+
+def test_coach_denies_unconfigured_unauthorized_or_invalid_requests():
+    assert run(COACH + """
+      const statuses = [(await send({},"wrong")).status,(await send({model:"x"})).status,
+        (await send({messages:[{role:"system",content:"bad"}]})).status,
+        (await send({context:{huge:"a".repeat(48000)}})).status];
+      delete process.env.ASCENT_AI_KEY;
+      statuses.push((await send()).status);
+      console.log(JSON.stringify([statuses, calls.length]));
+    """) == [[401, 400, 400, 413, 503], 0]
+
+
+def test_coach_uses_only_server_credentials_and_returns_plain_reply():
+    data = run(COACH + """
+      globalThis.fetch=async(url,opts)=>{
+        calls.push({url,auth:opts.headers.Authorization,body:JSON.parse(opts.body)});
+        return Response.json({choices:[{message:{content:"Test n=1"}}]});
+      };
+      const info = await coach(new Request("https://site/api/coach"));
+      const res = await send({base:"https://other.invalid",key:"bad"});
+      console.log(JSON.stringify([await info.json(), await res.json(), res.headers.get("cache-control"),calls[0]]));
+    """)
+    assert data[:3] == [{"models": ["small", "large"]}, {"reply": "Test n=1"}, "no-store"]
+    assert data[3]["url"] == "https://example.org/v1/chat/completions"
+    assert data[3]["auth"] == "Bearer provider-secret"
+    assert data[3]["body"]["model"] == "large"
+    messages = data[3]["body"]["messages"]
+    assert messages[0]["role"] == "system" and "1300" in messages[1]["content"] and messages[-1]["content"] == "hint"
+
+
+def test_coach_hides_provider_errors():
+    data = run(COACH + """
+      globalThis.fetch=async()=>new Response("provider-secret",{status:429});
+      const res=await send();
+      console.log(JSON.stringify([res.status,await res.text()]));
+    """)
+    assert data[0] == 502 and "provider-secret" not in data[1]

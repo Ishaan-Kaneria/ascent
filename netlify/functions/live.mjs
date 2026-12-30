@@ -35,7 +35,7 @@ export async function codeforces(handle) {
 export async function leetcode(handle) {
   const query = `query($u: String!) {
     matchedUser(username: $u) { submitStatsGlobal { acSubmissionNum { difficulty count } } }
-    userContestRanking(username: $u) { rating attendedContestsCount topPercentage }
+    userContestRanking(username: $u) { rating attendedContestsCount topPercentage badge { name } }
     recentAcSubmissionList(username: $u, limit: 20) { id title titleSlug timestamp }
   }`;
   const r = await fetch(LC_API, {
@@ -52,7 +52,7 @@ export async function leetcode(handle) {
   const solved = Object.fromEntries(d.matchedUser.submitStatsGlobal.acSubmissionNum.map(x => [x.difficulty, x.count]));
   const cr = d.userContestRanking || {};
   return {
-    profile: { solved, contest_rating: cr.rating ?? null, attended: cr.attendedContestsCount || 0, top_percentage: cr.topPercentage ?? null },
+    profile: { solved, contest_rating: cr.rating ?? null, attended: cr.attendedContestsCount || 0, top_percentage: cr.topPercentage ?? null, badge: cr.badge?.name ?? null },
     recent: (d.recentAcSubmissionList || []).map(s => ({ id: s.id, slug: s.titleSlug, title: s.title, t: +s.timestamp })),
   };
 }

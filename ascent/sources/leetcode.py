@@ -38,14 +38,14 @@ def profile_summary(username: str) -> dict:
     solved = {x["difficulty"]: x["count"] for x in user["submitStatsGlobal"]["acSubmissionNum"]}
     cr = d.get("userContestRanking") or {}
     return {"solved": solved, "contest_rating": cr.get("rating"), "attended": cr.get("attendedContestsCount") or 0,
-            "top_percentage": cr.get("topPercentage")}
+            "top_percentage": cr.get("topPercentage"), "badge": (cr.get("badge") or {}).get("name")}
 
 
 def profile(username: str) -> dict:
     q = """query($u: String!) {
       matchedUser(username: $u) { username
         submitStatsGlobal { acSubmissionNum { difficulty count } } }
-      userContestRanking(username: $u) { rating attendedContestsCount topPercentage }
+      userContestRanking(username: $u) { rating attendedContestsCount topPercentage badge { name } }
     }"""
     return _gql(q, {"u": username})
 

@@ -11,6 +11,7 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%237c6cff'/%3E%3Cstop offset='1' stop-color='%2322d3c5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M16 3 L29 28 H3 Z' fill='url(%23g)'/%3E%3C/svg%3E">
 <style>/*__CSS__*/</style>
 <script>/*__BRAIN__*/</script>
+<script>/*__COACH__*/</script>
 </head>
 <body>
 <div class="glow" aria-hidden="true"></div>
@@ -18,6 +19,7 @@
   <div class="nav-inner">
     <a class="logo" href="#overview" aria-label="ascent home"><span class="logo-mark"></span>ascent</a>
     <nav class="tabs" role="tablist">
+      <a href="#coach" data-tab="coach" role="tab">Coach</a>
       <a href="#overview" data-tab="overview" role="tab">Overview</a>
       <a href="#oracle" data-tab="oracle" role="tab">Oracle</a>
       <a href="#train" data-tab="train" role="tab">Train</a>
@@ -32,6 +34,137 @@
 </header>
 
 <main>
+  <section class="tab" id="tab-coach" role="tabpanel">
+    <div class="summit">
+      <svg viewBox="0 0 600 180" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="range" x1="0" y1="0" x2="1" y2="1">
+            <stop stop-color="#aaa1ff"/><stop offset="1" stop-color="#337585"/>
+          </linearGradient>
+        </defs>
+        <circle cx="461" cy="72" r="44" fill="#effdf9" opacity=".9"/>
+        <path fill="#ada7fe" opacity=".55" d="M100 180 242 91 271 110 365 55 404 79 432 67 530 118 600 68V180Z"/>
+        <path fill="url(#range)" d="M115 180 268 117 309 126 412 39 473 100 501 89 600 146V180Z"/>
+        <path fill="#e3f8ff" d="M344 96 412 39 457 84 421 64 428 81 406 63 382 89 388 74Z"/>
+        <path fill="#383767" d="M242 180 358 121 390 134 445 104 474 128 549 58 600 103V180Z"/>
+        <path fill="#242747" d="M300 180 411 139 486 157 600 98V180Z"/>
+        <path fill="none" stroke="#b4fff2" stroke-width="2" stroke-dasharray="4 5" d="M190 174 Q324 166 310 132 T382 104 412 39"/>
+        <circle cx="412" cy="39" r="4" fill="#b4fff2"/>
+      </svg>
+      <div class="summit-copy">
+        <span class="eyebrow" id="coach-date"></span>
+        <h1 id="coach-hello"></h1>
+        <div id="coach-goals"></div>
+        <button class="text-btn" id="coach-jump">Ask your coach ↓</button>
+      </div>
+    </div>
+    <div class="coach-grid">
+      <div>
+        <div class="card">
+          <div class="card-head"><h2>Today’s session</h2><span id="coach-time" class="sub"></span></div>
+          <label class="coach-track">Track<select id="coach-track"><option value="trader">Quant trader + contests</option><option value="contests">Contests only</option></select></label>
+          <div class="coach-controls">
+            <label>Minutes<input type="number" id="coach-minutes" min="10" max="240"></label>
+            <label>Energy<select id="coach-energy"><option>Light</option><option>Steady</option><option>Push</option></select></label>
+            <label>Platform<select id="coach-platform"><option>Both</option><option value="CF">Codeforces</option><option value="LC">LeetCode</option></select></label>
+            <label>CF focus<select id="coach-topic"><option value="">Auto</option></select></label>
+          </div>
+          <section class="trader" id="trader-card" aria-label="Quant trader practice">
+            <div class="trader-head">
+              <div><h3>Quant trader warm-up</h3><div class="sub" id="trader-score"></div></div>
+              <button class="btn" id="trader-open">Start drills</button>
+            </div>
+            <p class="sub" id="trader-advice"></p>
+            <div class="trader-head">
+              <select id="trader-focus" aria-label="Interview skill"><option value="">Adaptive mix</option></select>
+              <details id="trader-details">
+                <summary>Skill report</summary>
+                <div class="trader-report">
+                  <table><thead><tr><th>Skill</th><th>Unaided</th><th>Time</th><th>Sure misses</th></tr></thead>
+                    <tbody id="trader-stats"></tbody>
+                  </table>
+                  <p class="sub">Last 12 attempts per skill. Time is the median for correct answers without hints. Sure misses count incorrect answers marked confident.</p>
+                </div>
+              </details>
+            </div>
+          </section>
+          <dialog id="trader-dialog" aria-labelledby="trader-title">
+            <div class="trader-head">
+              <span class="task-meta" id="trader-progress"></span>
+              <div><span class="mono" id="trader-elapsed"></span> <button id="trader-close" class="text-btn">Close</button></div>
+            </div>
+            <h2 id="trader-title"></h2>
+            <p id="trader-prompt"></p>
+            <p class="sub" id="trader-hint" hidden></p>
+            <form id="trader-form">
+              <label>Your answer · Round decimals to two places
+                <input id="trader-answer" type="text" maxlength="40" placeholder="Number, fraction or %" autocomplete="off" required>
+              </label>
+              <label class="trader-confidence"><input type="checkbox" id="trader-sure"> I’m confident in this answer</label>
+              <p class="sub" role="alert" id="trader-error"></p>
+              <div class="trader-head">
+                <button class="text-btn" type="button" id="trader-hint-btn">Give me a hint</button>
+                <button class="btn">Check answer</button>
+              </div>
+            </form>
+            <div id="trader-feedback" role="status" hidden>
+              <h3 id="trader-result"></h3>
+              <p id="trader-explain"></p>
+              <b>Explain aloud</b>
+              <p class="sub" id="trader-follow"></p>
+              <button class="btn" id="trader-next">Next question</button>
+            </div>
+          </dialog>
+          <div id="coach-plan"></div>
+          <div id="coach-log"></div>
+        </div>
+      </div>
+      <div>
+        <div class="card coach-chat">
+          <div class="card-head"><h2>Ask your coach</h2>
+            <select id="coach-mode" aria-label="Coaching mode"><option value="local">Local guide</option><option value="device">On-device AI</option><!--__HOSTED_CHAT__--></select>
+          </div>
+          <div id="coach-connect" hidden>
+            <p class="sub" id="coach-status" role="status"></p>
+            <div class="coach-controls" id="coach-auth" hidden>
+              <label>Model<select id="coach-model"></select></label>
+              <label>Coach access code<input type="password" autocomplete="off" id="coach-token" placeholder="Site code only"></label>
+            </div>
+          </div>
+          <div id="coach-thread" role="log" aria-label="Coaching conversation"></div>
+          <div class="coach-actions" id="coach-prompts">
+            <button data-prompt="What should I work on for quant trading?">Quant focus</button>
+            <button data-prompt="How am I progressing toward my goals?">My progress</button>
+            <button data-prompt="Debrief my last Codeforces round">Last round</button>
+            <button data-prompt="I'm tired. Plan another 20 minutes.">I’m tired</button>
+            <button data-prompt="I'm stuck. Give me a small hint.">I’m stuck</button>
+          </div>
+          <button id="coach-selected" class="text-btn" aria-label="Remove selected problem" hidden></button>
+          <form id="coach-form">
+            <textarea id="coach-input" rows="3" maxlength="4000" aria-label="Message to coach" placeholder="Try “45 min of CF dp” or “What’s next?”" required></textarea>
+            <div class="coach-send">
+              <button type="button" class="text-btn" id="coach-copy" title="Copy preferences, practice summary, recent chat and draft to the clipboard">Copy for AI</button>
+              <button type="button" class="text-btn" id="coach-clear">Clear chat</button>
+              <button class="btn" id="coach-submit">Send ↑</button>
+            </div>
+          </form>
+          <p class="sub" id="coach-notice" role="status"></p>
+        </div>
+        <details class="card coach-settings">
+          <summary>Personalize your coach</summary>
+          <div class="coach-controls">
+            <label>Call me<input id="coach-name" maxlength="40" placeholder="Your name"></label>
+            <label>AI coaching style<select id="coach-tone"><option>Supportive</option><option>Direct</option><option>Socratic</option></select></label>
+          </div>
+          <label>Remember for AI chat<textarea id="coach-notes" maxlength="700" rows="3" placeholder="I code in C++17. Ask me for a proof before giving another hint."></textarea></label>
+          <p class="sub">Local guide and on-device AI work in your browser. Chat clears on reload. Copy for AI and optional hosted chat include preferences, quiz scores, practice history and recent messages.</p>
+          <button class="text-btn" id="coach-reset">Forget local coaching data</button>
+        </details>
+        <p id="coach-freshness" class="sub"></p>
+      </div>
+    </div>
+  </section>
+
   <section class="tab" id="tab-overview" role="tabpanel">
     <div class="hero card" id="hero"></div>
     <div class="section-head"><h2>Readiness for <span id="tgt"></span></h2><p class="sub" id="verdict"></p></div>

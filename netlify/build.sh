@@ -12,7 +12,7 @@ python3 -m pip install --quiet .
 export ASCENT_HOME="$PWD/.ascent-build"
 mkdir -p "$ASCENT_HOME" site
 
-python3 -m ascent init --cf "$CF_HANDLE" --lc "${LC_HANDLE:-}" --target "${TARGET_RATING:-1600}"
+python3 -m ascent init --cf "$CF_HANDLE" --lc "${LC_HANDLE:-}" --target "${TARGET_RATING:-1900}"
 
 # Optional: commit your ~/.ascent/journal.jsonl to data/ so timers, editorial
 # flags and sheet imports show up on the hosted dashboard too.

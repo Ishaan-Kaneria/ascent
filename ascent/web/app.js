@@ -8,7 +8,7 @@ const D = (() => {
     const f = sessionStorage.getItem("ascent-fresh");
     if (f) {
       const x = JSON.parse(f);
-      if (x.generated_at > embedded.generated_at && x.handle === embedded.handle) return x;
+      if (x.generated_at > embedded.generated_at && x.handle === embedded.handle && x.lc_handle === embedded.lc_handle && x.target === embedded.target) return x;
       sessionStorage.removeItem("ascent-fresh");
     }
   } catch (e) { /* storage unavailable: use the embedded data */ }
@@ -45,9 +45,9 @@ $("theme").onclick = () => {
   const dark = r.dataset.theme ? r.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   r.dataset.theme = dark ? "light" : "dark"; store.set("ascent-theme", r.dataset.theme); drawCharts();
 };
-const TABS = ["overview", "oracle", "train", "topics", "brain"];
+const TABS = ["coach", "overview", "oracle", "train", "topics", "brain"];
 function route() {
-  const h = (location.hash || "#overview").slice(1).split("/")[0];
+  const h = (location.hash || "#coach").slice(1).split("/")[0];
   const tab = TABS.includes(h) ? h : "overview";
   for (const t of TABS) { $("tab-" + t).classList.toggle("active", t === tab); }
   document.querySelectorAll(".tabs a").forEach(a => a.classList.toggle("active", a.dataset.tab === tab));
@@ -75,7 +75,7 @@ for (const r of D.lc) {
   p.key = (num + " " + slug + " " + name).toLowerCase(); problems.push(p); byPid[p.pid] = p;
 }
 const LC = D.leetcode || { level: 1500, level_assumed: true, recs: [], recent: [] };
-const lcLevel = LC.level;
+let lcLevel = LC.level;
 
 function evaluate(p, sections) {
   const meta = { rating: p.rating, rating_source: p.source, tags: p.tags, solved_count: p.solved, trick: p.trick,
@@ -104,7 +104,7 @@ function renderHero() {
     <div>
       <div class="who"><h1>${esc(D.handle || "you")}</h1>${r ? `<span class="rank" style="color:${rk[2]}">${rk[1]}</span>` : ""}
         ${delta != null ? `<span class="badge ${delta >= 0 ? "b-pass" : "b-fail"}">${delta >= 0 ? "▲" : "▼"} ${Math.abs(delta)} last round</span>` : ""}</div>
-      <p class="hero-sub">${esc(D.verdict)}</p>
+      <p class="hero-sub">${passed} of ${total} readiness gates met for ${D.target}. <a href="#coach">Plan your next session →</a></p>
       <div class="stats">
         <div class="stat"><div class="l">Skill estimate</div><div class="v">${me.skill}</div><div class="s">± ${me.skill_sd}, contest-equivalent</div></div>
         <div class="stat"><div class="l">Training level</div><div class="v">${me.level}</div><div class="s">picks start here</div></div>
@@ -466,6 +466,7 @@ function select(p, push) {
         ${p.status ? `<span class="chip strong">${p.status === "solved" ? "✓ you solved it" : "attempted, unsolved"}</span>` : ""}
       </div>
       <ul class="reasons" id="reasons">${reasonsHTML(res)}</ul>
+      <button class="btn ghost" id="discuss">Ask coach about this problem</button>
       <details class="deep" id="deep"><summary>Deep analysis: paste the statement</summary>
         <p class="sub">The brain reads the words, notes which section each one appears in (story, input, output, notes), parses the constraints and re-scores. Nothing leaves your browser.</p>
         <textarea id="stmt" placeholder="Paste the full statement, including the Input / Output headings..."></textarea>
@@ -477,6 +478,7 @@ function select(p, push) {
     const f = document.querySelector(".pbar .fill"); if (f) f.style.width = f.dataset.w;
   });
   if ($("alts")) bindPicks($("alts"));
+  $("discuss").onclick = () => coach.discuss(p);
   $("run").onclick = () => deepAnalyze(p);
   $("picks-head").style.display = "none"; $("picks").style.display = "none";
   qEl.value = selectedLabel(p);
@@ -537,13 +539,14 @@ function renderPicks() {
 
 /* ---------- train / topics / brain ---------- */
 function renderTrain() {
-  $("recs").innerHTML = D.recs.length ? D.recs.map(r => { const p = byPid[r.pid]; const res = p ? evaluate(p) : { score: "–", breakdown: [] };
+  const cfCards = D.recs.filter(r => !byPid[r.pid]?.status);
+  $("recs").innerHTML = cfCards.length ? cfCards.map(r => { const p = byPid[r.pid]; const res = p ? evaluate(p) : { score: "–", breakdown: [] };
     return `<button class="pick" data-pid="${esc(r.pid)}"><div class="top"><span class="bucket">${esc(r.bucket)}</span><span class="mini-score">${res.score}</span></div>
       <div class="name">${esc(r.pid.slice(3))} · ${esc(r.name)}</div><div class="why">${esc(r.reason)}</div>
       <div class="foot"><span class="chip strong">${r.rating}${r.rating_source === "estimated" ? " est." : ""}</span><span class="chip">~${r.est_minutes} min</span>${r.tags.slice(0, 2).map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div></button>`; }).join("")
     : `<p class="empty">No recommendations yet: the catalog loads on the first sync.</p>`;
   bindPicks($("recs"));
-  const lcCards = (LC.recs || []).map(r => byPid[r.pid]).filter(Boolean);
+  const lcCards = (LC.recs || []).map(r => byPid[r.pid]).filter(p => p && !p.status);
   $("lc-ladder-sub").textContent = `Contest-rated LeetCode problems (zerotrac) from ${lcLevel + 100} to ${lcLevel + 400}${LC.level_assumed ? ", using LeetCode's starting rating 1500 until you play a contest" : ` (your rating ${lcLevel})`}.`;
   $("lc-recs").innerHTML = lcCards.length ? lcCards.map(p => pickCard(p, evaluate(p), "leetcode")).join("") : `<p class="empty">LeetCode problem ratings not loaded on this build.</p>`;
   bindPicks($("lc-recs"));
@@ -632,6 +635,10 @@ function applyLive(data) {
       if (s.t <= since || live.seen.has("cf:" + s.id)) continue;
       live.seen.add("cf:" + s.id);
       const pid = `CF:${s.cid}${s.idx}`;
+      if (s.v && !["TESTING", "SKIPPED", "COMPILATION_ERROR", "PARTIAL"].includes(s.v)) {
+        D.recent_cf = [{ pid, t: s.t, liveVerdict: s.v },
+          ...(D.recent_cf || []).filter(x => x.pid !== pid)].slice(0, 15);
+      }
       if (s.v === "OK") { if (markSolved(pid, s.t, s.name, "CF")) fresh.push(pid); }
       else if (s.v && s.v !== "TESTING" && byPid[pid] && !byPid[pid].status) byPid[pid].status = "attempted";
     }
@@ -640,6 +647,7 @@ function applyLive(data) {
   if (l && !l.error) {
     LC.profile = l.profile;
     const lr = l.profile && l.profile.contest_rating;
+    if (lr != null) { lcLevel = LC.level = Math.round(lr); LC.level_assumed = false; LC.rating = lr; }
     if (lr != null && Math.round(lr) !== Math.round(me.lc_rating || 0)) { me.lc_rating = lr; heroChanged = true; }
     for (const s of [...l.recent].sort((a, b) => a.t - b.t)) {
       if (s.t <= since || live.seen.has("lc:" + s.id)) continue;
@@ -657,10 +665,10 @@ function applyLive(data) {
 
   if (fresh.length || heroChanged) {
     me.streak = computeStreak();
-    renderHero(); renderPicks(); renderTrain(); drawCharts();
+    renderHero(); renderPicks(); drawCharts();
     if (curPid && fresh.includes(curPid) && byPid[curPid]) select(byPid[curPid], false);
   }
-  renderLeetCode(); renderFooter();
+  renderLeetCode(); renderTrain(); renderFooter(); coach.refresh();
   if (fresh.length) toast(fresh);
 }
 
@@ -679,7 +687,7 @@ async function liveSync() {
     if (D.handle) qs.set("cf", D.handle);
     if (D.lc_handle) qs.set("lc", D.lc_handle);
     const r = await fetch(`/api/live?${qs}`, { cache: "no-store" });
-    if (r.status === 404 && D.live_data_url) { live.noApi = true; freshCheck(); setLive("auto"); return; }  // e.g. on GitHub Pages
+    if (r.status === 404) { live.noApi = true; freshCheck(); setLive(D.live_data_url ? "auto" : "snapshot"); return; }  // e.g. on GitHub Pages
     if (!r.ok) throw new Error(r.status === 404 ? "live function not deployed yet" : `HTTP ${r.status}`);
     applyLive(await r.json());
     live.at = Date.now(); live.err = null; setLive("ok");
@@ -694,6 +702,7 @@ async function liveSync() {
 const fresh = { checking: false, ready: false, lastInteract: Date.now() };
 ["pointerdown", "keydown", "wheel", "touchstart"].forEach(ev => addEventListener(ev, () => { fresh.lastInteract = Date.now(); }, { passive: true }));
 function quietMoment() {
+  if (coach.busy()) return false;
   const a = document.activeElement, stmt = $("stmt");
   const busy = (a && (a.tagName === "INPUT" || a.tagName === "TEXTAREA")) || (stmt && stmt.value);
   return document.hidden || (!busy && Date.now() - fresh.lastInteract > 30000);
@@ -715,7 +724,7 @@ async function freshCheck() {
     if (!(info.generated_at > D.generated_at) || info.handle !== D.handle) return;
     const text = await (await fetch(D.live_data_url + bust(), { cache: "no-store" })).text();
     const x = JSON.parse(text);
-    if (!(x.generated_at > D.generated_at) || x.handle !== D.handle) return;
+    if (!(x.generated_at > D.generated_at) || x.handle !== D.handle || x.lc_handle !== D.lc_handle || x.target !== D.target) return;
     sessionStorage.setItem("ascent-fresh", text);
     fresh.ready = true;
     if (quietMoment()) location.reload(); else offerRefresh();
@@ -733,7 +742,7 @@ function startLive() {
   setInterval(() => { if (document.visibilityState === "visible" || fresh.ready) freshCheck(); }, 5 * 60000);
   setInterval(() => { const st = $("live").dataset.state; if (st === "ok" || st === "auto") setLive(st); }, 15000);
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "hidden" && fresh.ready) { location.reload(); return; }
+    if (document.visibilityState === "hidden" && fresh.ready && quietMoment()) { location.reload(); return; }
     if (document.visibilityState === "visible") {
       if (!live.noApi && (!live.at || Date.now() - live.at > 60000)) liveSync();
       freshCheck();
@@ -742,5 +751,6 @@ function startLive() {
 }
 
 /* ---------- boot ---------- */
+const coach = mountCoach({ D, problems, byPid, $, esc, dayKey, rankOf });
 renderHero(); renderLeetCode(); renderPicks(); renderTrain(); renderModels(); route(); startLive();
 })();

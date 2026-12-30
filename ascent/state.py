@@ -144,8 +144,9 @@ def load(conn: sqlite3.Connection, cfg: Config, now: float | None = None) -> Sta
 
     hist = [dict(r) for r in conn.execute(
         "SELECT * FROM rating_history WHERE platform='CF' ORDER BY time")]
+    # LeetCode can return placeholder entries with rank 0 and rating 1500.
     lch = [dict(r) for r in conn.execute(
-        "SELECT * FROM rating_history WHERE platform='LC' ORDER BY time")]
+        "SELECT * FROM rating_history WHERE platform='LC' AND (rank IS NULL OR rank > 0) ORDER BY time")]
     cf_rating = hist[-1]["new_rating"] if hist else None
     cf_max = max((h["new_rating"] for h in hist), default=None)
     lc_rating = lch[-1]["new_rating"] if lch else None

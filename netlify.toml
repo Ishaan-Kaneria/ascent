@@ -13,7 +13,7 @@
   # Site configuration -> Environment variables.
   CF_HANDLE = "Ishaan-K"
   LC_HANDLE = "Ishaan-Kaneria"
-  TARGET_RATING = "1600"
+  TARGET_RATING = "1900"
   # Fresh data published every ~5 min by .github/workflows/sync.yml (free, no Netlify deploys).
   ASCENT_LIVE_DATA_URL = "https://ishaan-kaneria.github.io/ascent/data.json"
 

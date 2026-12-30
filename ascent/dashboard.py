@@ -107,6 +107,15 @@ def build_data(conn, st: State, *, train_personal: bool = True) -> dict:
         "recent": lc_recent, "tracked": sum(1 for p in st.solved if p.startswith("LC:")),
         "recs": [r.__dict__ for r in recommend_lc(conn, st, 6)] if lc_rows else [],
     }
+    # Keep the public coach context small. Never export journal text or source code.
+    recent_cf = [dict(row) for row in conn.execute("""
+        SELECT pid, MAX(time) AS t FROM submissions WHERE platform='CF'
+        AND verdict NOT IN ('TESTING', 'SKIPPED', 'COMPILATION_ERROR', 'PARTIAL')
+        GROUP BY pid ORDER BY t DESC, pid LIMIT 15""")]
+    for row in recent_cf:
+        outcome = st.outcomes[row["pid"]]
+        row.update(grade=outcome.grade, wrong=outcome.wrong, timed=outcome.in_contest,
+                   minutes=round(outcome.minutes) if outcome.minutes is not None else None)
     weak = [t for t, _ in sorted(needs.items(), key=lambda kv: -kv[1])[:4]]
     return {
         "generated": time.strftime("%Y-%m-%d %H:%M UTC", time.gmtime()),
@@ -116,13 +125,14 @@ def build_data(conn, st: State, *, train_personal: bool = True) -> dict:
         "live_data_url": os.environ.get("ASCENT_LIVE_DATA_URL", ""),
         "handle": st.cfg.cf_handle, "lc_handle": st.cfg.lc_handle, "target": target,
         "min_contest_id": st.cfg.min_contest_id,
+        "daily_minutes": st.cfg.daily_minutes, "recent_cf": recent_cf,
         "me": {"cf_rating": st.cf_rating, "cf_max": st.cf_max, "lc_rating": st.lc_rating,
                "skill": round(ov.mean), "skill_sd": round(ov.sd), "level": st.level(),
                "overall_mean": ov.mean, "tag_means": {t: e.mean for t, e in st.tag_skills().items()},
                "weak": weak, "solved90": last90, "streak": streak, "total_solved": len(st.solved),
                "contests": len(st.cf_history),
                "last_delta": (st.cf_history[-1]["new_rating"] - st.cf_history[-1]["old_rating"]) if st.cf_history else None},
-        "history": [{"t": h["time"], "r": h["new_rating"], "name": h["contest_name"]} for h in st.cf_history],
+        "history": [{"id": h["contest_id"], "t": h["time"], "r": h["new_rating"], "name": h["contest_name"]} for h in st.cf_history],
         "lc_history": [{"t": h["time"], "r": h["new_rating"], "name": h["contest_name"]} for h in st.lc_history],
         "daily": st.daily,
         "bands": [{"band": b, "n": bands[b]} for b in sorted(bands)],
@@ -157,7 +167,12 @@ def render(data: dict) -> str:
     title = f"ascent · {data['handle']}" if data.get("handle") else "ascent"
     page = _asset("index.html").replace("__TITLE__", title.replace("&", "&amp;").replace("<", "&lt;"))
     head, tail = page.split("__DATA__")  # data goes in last so nothing inside it is ever substituted
-    head = (head.replace("/*__CSS__*/", _asset("app.css"))
-            .replace("/*__BRAIN__*/", _asset("brain.js")))
+    # An explicit build-time opt-in keeps the free UI independent of external AI.
+    hosted = '<option value="ai">Hosted AI</option>' if os.getenv("ASCENT_HOSTED_CHAT") == "1" else ""
+    head = (head.replace("<!--__HOSTED_CHAT__-->", hosted)
+            .replace("/*__CSS__*/", _asset("app.css"))
+            .replace("/*__BRAIN__*/", _asset("brain.js"))
+            .replace("/*__COACH__*/", "\n".join(_asset(f) for f in (
+                "trader.js", "trader-ui.js", "coach.js", "coach-ui.js"))))
     tail = tail.replace("/*__APP__*/", _asset("app.js"))
     return head + payload + tail

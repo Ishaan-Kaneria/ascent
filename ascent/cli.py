@@ -397,7 +397,7 @@ def cmd_fingerprint(a):
         q("SELECT COUNT(*) FROM attempts"), q("SELECT COUNT(*) FROM sheets"),
         db.get_meta(conn, "lc_profile", ""), db.get_meta(conn, "catalog_at", ""),
         db.get_meta(conn, "zerotrac_at", ""), db.get_meta(conn, "sync_status", ""),
-        cfg.cf_handle, cfg.lc_handle, cfg.target_rating,
+        cfg.cf_handle, cfg.lc_handle, cfg.target_rating, cfg.daily_minutes,
         time.strftime("%Y-%m-%d"),  # at least one refresh a day (streaks, recency weights)
     ]
     print(hashlib.sha256(json.dumps(parts, default=str).encode()).hexdigest()[:16])

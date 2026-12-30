@@ -29,8 +29,8 @@ def home() -> Path:
 class Config:
     cf_handle: str = ""
     lc_handle: str = ""
-    # The rating you are training towards (1600 = Codeforces Expert).
-    target_rating: int = 1600
+    # The rating you are training towards (1900 = Codeforces Candidate Master).
+    target_rating: int = 1900
     # Minutes you can realistically train per day; sizes `ascent today`.
     daily_minutes: int = 120
     # Ignore very old problems by default: style and difficulty calibration of

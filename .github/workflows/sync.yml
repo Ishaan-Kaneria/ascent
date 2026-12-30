@@ -61,7 +61,7 @@ jobs:
         run: |
           if [ -z "$CF_HANDLE" ]; then echo "CF_HANDLE is empty in netlify.toml"; exit 1; fi
           mkdir -p "$ASCENT_HOME"
-          ascent init --cf "$CF_HANDLE" --lc "$LC_HANDLE" --target "${TARGET_RATING:-1600}"
+          ascent init --cf "$CF_HANDLE" --lc "$LC_HANDLE" --target "${TARGET_RATING:-1900}"
           ascent sync --strict
       - name: Anything new compared with what is live on Pages?
         id: fp

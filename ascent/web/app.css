@@ -32,7 +32,7 @@
   --glow-1:rgba(139,124,255,.16);--glow-2:rgba(46,230,214,.10);
 }
 *{box-sizing:border-box}
-html{scroll-behavior:smooth}
+html{scroll-padding-top:100px}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
   -webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden}
 .glow{position:fixed;inset:-20vh -10vw auto;height:80vh;pointer-events:none;z-index:0;
@@ -277,3 +277,97 @@ th{border-top:0;color:var(--muted);font-weight:600;font-size:12px}
   .s-sub{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Coach */
+.summit{border-radius:20px;position:relative;overflow:hidden;background:linear-gradient(115deg,#242342 30%,#50479f 65%,#54b9bc);color:#fff;margin-bottom:20px}
+.summit svg{position:absolute;right:0;bottom:0;height:100%;width:57%;mask-image:linear-gradient(90deg,transparent,#000 30%)}
+.summit-copy{position:relative;padding:25px 30px}
+.eyebrow,.task-meta{font:600 11px/1.6 "JetBrains Mono",monospace;letter-spacing:.07em;text-transform:uppercase}
+.eyebrow{color:#a2eee6}
+.summit h1{font-size:clamp(24px,3.3vw,36px);letter-spacing:-.04em;margin:2px 0 14px;overflow-wrap:anywhere}
+#coach-goals{display:flex;flex-wrap:wrap;gap:14px 32px;font-size:14px}
+#coach-goals span{display:block;font-size:13px;color:#dfddfc}
+.coach-grid{display:grid;grid-template-columns:1.24fr 1fr;gap:20px}
+.coach-grid>div,.coach-task>div{min-width:0}
+.coach-grid .card{padding:22px}
+.coach-grid [hidden]{display:none}
+.coach-grid label{display:block;min-width:0;color:var(--ink-2);font-size:12px;font-weight:550}
+.coach-grid :is(input,select,textarea){border:1px solid var(--border-2);background:var(--field);color:var(--ink);padding:9px;border-radius:10px;font:500 13px/1.5 Inter,system-ui,sans-serif;max-width:100%}
+.coach-grid label :is(input,select,textarea){display:block;margin-top:4px;width:100%}
+.coach-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+#tab-coach .coach-grid>div:first-child .coach-controls{grid-template-columns:.76fr 1fr 1.3fr 1.3fr}
+.coach-grid textarea{min-height:88px;resize:vertical;display:block;width:100%}
+.coach-task{display:grid;grid-template-columns:32px minmax(0,1fr) auto;gap:12px;padding:18px 0;border-top:1px solid var(--border)}
+.coach-index{display:grid;place-items:center;background:var(--glow-1);color:var(--a1);border-radius:50%;width:32px;height:32px;font:700 13px "JetBrains Mono",monospace}
+.coach-task:first-child .coach-index{background:#6458d7;color:white}
+.task-meta{color:var(--ink-2);letter-spacing:.03em}
+.coach-task strong{color:var(--ink-2);font-size:13px}
+.coach-task h3{margin:4px 0;font-size:17px;overflow-wrap:anywhere}
+.coach-task a{text-decoration:none}
+.coach-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.coach-actions a,.coach-actions button,.text-btn{font:550 12px/1.5 Inter,system-ui,sans-serif;color:var(--ink-2);cursor:pointer}
+.coach-actions a,.coach-actions button{border-radius:20px;background:var(--card-2);border:1px solid var(--border-2);padding:5px 10px}
+.coach-actions :is(button,a):hover{border-color:var(--a1);color:var(--ink)}
+.coach-task h3 a:hover,.text-btn:hover{text-decoration:underline}
+.text-btn{background:none;border:0;padding:5px 0}
+.coach-grid button:disabled{opacity:.5;cursor:wait}
+#coach-thread{overflow-y:auto;max-height:360px;scrollbar-width:thin}
+.coach-message{background:var(--card-2);border-radius:14px;padding:14px 16px;font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.coach-message b{font-size:12px;color:var(--ink-2);display:block;margin-bottom:6px}
+.coach-message.mine{background:var(--glow-1);margin-left:28px}
+#coach-form{margin-top:14px}
+.coach-send{display:flex;gap:14px;align-items:center;margin-top:10px}
+.coach-send .btn{margin:0 0 0 auto;background:#6355d9}
+.coach-settings summary{font-weight:650;cursor:pointer}
+#coach-reset{margin-top:8px}
+#coach-log .text-btn{margin-left:6px;color:var(--a1)}
+#coach-freshness{font-size:12px}
+@media(max-width:940px){
+  .coach-grid{grid-template-columns:1fr;gap:0}
+  .summit svg{opacity:.45}
+}
+@media(max-width:680px){
+  .nav-inner{flex-wrap:wrap;gap:6px 10px}.logo{margin-right:auto}
+  .tabs{order:3;flex-basis:100%;mask-image:none}.tabs a{padding:6px 9px;font-size:13px}
+  .summit-copy,.coach-grid .card{padding:16px}
+  .summit svg{opacity:.2;width:100%}
+  .summit{background:linear-gradient(120deg,#242342,#494392)}
+  #coach-goals{gap:9px 16px;font-size:13px}
+  #tab-coach .coach-grid>div:first-child .coach-controls{grid-template-columns:1fr 1fr}
+  .coach-task{position:relative;grid-template-columns:1fr auto;gap:6px}
+  .coach-index{display:none}
+  .coach-task .coach-actions{margin-right:-46px}
+  .coach-actions button,.coach-actions a{padding:6px 8px}
+  .coach-send{flex-wrap:wrap}
+}
+.coach-task h3 svg{display:inline-block}
+.coach-task [data-start],#coach-elapsed{color:var(--a1);font-weight:700;font-variant-numeric:tabular-nums}
+#coach-selected{overflow-wrap:anywhere;text-align:left}
+#coach-jump{display:none;color:white;margin-top:10px;text-decoration:underline}
+@media(max-width:940px){#coach-jump{display:block}}
+
+/* Quant trader interview practice */
+.coach-grid .coach-track{display:flex;align-items:center;gap:12px}
+.coach-grid .coach-track select{flex:1;margin:0}
+.trader{background:color-mix(in srgb,var(--a2) 6%,var(--field));padding:16px;border:1px solid color-mix(in srgb,var(--a2) 25%,transparent);border-radius:14px;margin-bottom:14px}
+.trader-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.trader-head .btn,#trader-dialog .btn{margin:0;background:#116c68;color:#fff}
+.trader-head .btn:disabled{cursor:default}
+#trader-advice,#trader-prompt{margin:12px 0}
+#trader-details{display:contents}
+#trader-details summary{cursor:pointer;font-size:13px;font-weight:600}
+.trader-report{flex-basis:100%;min-width:0;overflow:auto}
+.trader-report table{min-width:0;width:100%;font-size:12px}
+.trader-report :is(td,th){padding:7px 3px;font-size:12px;text-align:right;white-space:normal}
+.trader-report :is(td,th):first-child{text-align:left}
+#trader-dialog{width:min(480px,94vw);color:var(--ink);background:var(--field);border:1px solid var(--border-2);border-radius:18px;padding:24px;box-shadow:0 16px 60px #10142533}
+#trader-dialog::backdrop{background:rgba(10,15,34,.55);backdrop-filter:blur(3px)}
+#trader-dialog h2,#trader-feedback{margin-top:12px}
+#trader-answer{font-size:17px}
+#trader-close{padding-left:10px}
+#trader-hint,#trader-result{padding:12px;margin:10px 0;background:var(--card-2);border-radius:10px}
+#trader-dialog .trader-confidence{display:flex;gap:8px;align-items:center;margin:14px 0}
+#trader-sure{width:auto;margin:0}
+#trader-error{color:var(--crit);margin-bottom:10px}
+#trader-follow{margin-bottom:16px}
+#trader-explain{overflow-wrap:anywhere}

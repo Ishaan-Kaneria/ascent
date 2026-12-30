@@ -5,7 +5,9 @@ submissions, estimates your skill so that easy problems don't inflate it, and
 picks real problems **above** your level, weighted toward your weakest topics.
 It only says you're ready when every evidence gate passes.
 
-Built for one goal: **Codeforces Expert (1600+) and passing quant / big-tech OAs.**
+Train toward **Codeforces Candidate Master (1900+)** and **LeetCode Guardian**.
+The default **Quant trader + contests** track adds free, offline interview
+drills. The optional quant/OA readiness profile remains available.
 
 **Live dashboard: [ascent-cp.netlify.app](https://ascent-cp.netlify.app/)** (refreshed about every 5 minutes from real Codeforces/LeetCode data)
 
@@ -38,13 +40,113 @@ FAIL  Volume at 1600+
 ## Quick start
 
 ```bash
-git clone https://github.com/<you>/ascent && cd ascent
+git clone https://github.com/Ishaan-Kaneria/ascent && cd ascent
 pip install -e .            # Python 3.10+
-ascent init --cf YOUR_CF_HANDLE --lc YOUR_LC_HANDLE --target 1600 --minutes 120
+ascent init --cf YOUR_CF_HANDLE --lc YOUR_LC_HANDLE --target 1900 --minutes 120
 ascent sync                 # first run downloads the catalog (~1 min)
 ascent today                # your plan for today
 ascent dashboard            # writes ~/.ascent/dashboard.html
 ```
+
+## Your personal coach
+
+Open the generated dashboard on **Coach**. Existing local installations keep
+their saved goals. Run `ascent init --target 1900` to update yours, then
+run `ascent sync` and `ascent dashboard`. The hosted builds read
+`TARGET_RATING` in `netlify.toml`.
+
+- **Local guide** works without credentials. Try “45 min of CF dp”, “I'm tired,
+  20 min of LeetCode”, “My progress” or “Debrief my last round”. It understands
+  a small set of English planning commands and uses topic-based prompts for hints.
+  Use the controls for precise adjustments. The time budget covers the whole day.
+- **Start timer** before reading a problem. Log **Clean**, **Used hint** or
+  **Stuck** when you finish. Without a timer, the check-in uses planned minutes.
+  You can undo the latest check-in. A running timer stays visible through live
+  updates and reloads. The timer, energy and time budget reset at local midnight.
+- The plan alternates platforms when both have matches, prioritizes CF topics,
+  and reserves at most one review each day. After a hint or getting stuck,
+  retries become eligible after 24 hours. Two consecutive clean check-ins
+  on one platform in the last 14 days raise its next practice target by 100.
+  Light energy and recent struggles favor problems near your current level.
+- **Oracle → Ask coach** attaches the selected problem’s metadata. Paste your
+  approach or constraints into the chat if needed. The statement in Oracle’s
+  analysis field stays in your browser.
+- **Personalize your coach** stores a name, AI tone and notes. The last 200
+  check-ins and preferences live in this browser by handle pair. Use **Forget
+  local coaching data** to reset them. They never change your official results,
+  CLI journal, or readiness gates. Chat clears on reload.
+- Guardian is confirmed only from the contest badge LeetCode reports. The
+  percentile is context. No fixed rating guarantees the badge. Rank-zero
+  history entries are excluded and an unrated account starts practice at 1500.
+
+### Free quant trader practice
+
+Choose **Quant trader + contests** on Coach and click **Start drills**.
+The first five questions in **Adaptive mix** sample mental math, probability,
+counting, expected value and market making. You can also focus on a single
+skill. Try “What’s my quant focus?” or “Plan 45 min for quant trading”.
+No credentials, model download or network calls are needed for the drills.
+
+- The 20 question templates generate new numbers and compute their answers
+  locally. Use decimals, percentages or fractions. For example, `0.375`,
+  `37.5%` and `3/8` are equivalent. The grader accepts decimals rounded to
+  two places. Try the spoken follow-up after each worked solution.
+- The skill report uses the latest 12 attempts per skill. Correct answers
+  after a hint are logged separately from unaided successes. Marking a wrong
+  answer as confident gives that skill extra practice priority. Timing pauses
+  when you close the drill or hide the tab.
+- At least four attempts, 75% unaided accuracy and a median successful
+  time within the practice target unlock level two. Targets are 25 seconds
+  for mental math, 60 for probability or counting, and 45 for expected value
+  or market making. Light energy keeps questions at level one. These are
+  practice settings, not hiring thresholds.
+- For daily budgets of at least 30 minutes the planner reserves up to 10
+  minutes for the five-question set. After the set, only time spent answering
+  counts against the budget, rounded up to minutes. **Contests only** hides
+  the warm-up. Completed practice still counts toward time spent.
+- The next drill skill gives related Codeforces topics a bonus in the
+  existing difficulty band. An explicit CF focus overrides that bonus.
+  Quiz results never count as contest solves or raise contest ratings.
+  The last 500 attempts are stored per handle pair in this browser.
+  **Forget local coaching data** clears this history too.
+
+### Free local chat options
+
+**Local guide** uses rules and works offline. **On-device AI** uses a browser's
+Prompt API only when an installed model reports that it is available.
+Ascent sends the local model a practice summary, your preferences and up to
+four recent messages. It never starts a model download or falls back to an
+external provider. Availability depends on the device, browser and origin.
+
+### Optional self-hosted AI chat on Netlify
+
+The downloaded HTML and GitHub Pages support **Copy for AI**. This copies
+your question, training context and recent messages so you can review them
+and paste into a chat of your choice.
+
+The external provider integration is off by default and may incur charges.
+To opt in, set the **build** variable `ASCENT_HOSTED_CHAT=1` and configure these **Netlify Functions**
+environment variables in the Netlify UI and redeploy. Keep secrets out of
+Git, the build environment, generated data and the dashboard.
+
+| Variable | Value |
+|---|---|
+| `ASCENT_AI_KEY` | Your provider's API key |
+| `ASCENT_AI_MODELS` | Comma-separated model IDs available to your account, in preferred order |
+| `ASCENT_COACH_TOKEN` | A separate random private access code, at least 24 characters. Generate one with `openssl rand -hex 32` |
+| `ASCENT_AI_BASE_URL` | Optional HTTPS API base, default `https://api.openai.com/v1`. Must support `/chat/completions`, system messages and `max_completion_tokens` |
+
+Select **Hosted AI**, choose a model and enter only your coach access code.
+The site keeps this code in memory. Anyone with that code can spend your
+provider quota, so set usage limits and rotate the code if shared. The model
+list is public. Change the list to use newer supported models.
+
+Sending a message shares your question, up to eight recent messages, preferences,
+training plan, quiz summary, check-ins, recent results and selected problem metadata with
+the configured provider. AI replies are advisory, can be inaccurate, and
+cannot edit your plan or results. The coach has no independent browsing access.
+Use the Live control for updated results. For live rated contests, follow the
+platform rules on external assistance.
 
 ## Daily loop
 
@@ -146,7 +248,7 @@ in 100-point steps.
   older than #1000 (configurable).
 
 ### Readiness gates (`ascent/readiness.py`)
-For a target *T* (default 1600), **all** of these must pass:
+For a target *T* (default 1900), **all** of these must pass:
 
 | Gate | Requirement |
 |---|---|
@@ -170,10 +272,11 @@ any firm.** They're deliberately strict and easy to edit.
 
 ### The web app and the Oracle (`ascent/dashboard.py`, `ascent/web/`)
 `ascent dashboard -o site/index.html` builds one self-contained page (also
-what Netlify serves). It has five tabs:
+what Netlify serves). It has six tabs:
 
 | Tab | What's on it |
 |---|---|
+| **Coach** | adaptive daily plan, practice timer, check-ins and optional AI chat |
 | Overview | rating ring, readiness gates, rating chart with rank bands, activity |
 | **Oracle** | search any Codeforces problem or contest-rated LeetCode problem |
 | Train | today's ladder and reviews due |
