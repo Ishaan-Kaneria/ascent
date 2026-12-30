@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Coach and command guide
+    url: https://github.com/Ishaan-Kaneria/ascent/blob/main/docs/GUIDE.md
+    about: Check the timer, review rules and available commands.
+  - name: Security reporting
+    url: https://github.com/Ishaan-Kaneria/ascent/security/policy
+    about: Keep credentials and sensitive details out of public issues.

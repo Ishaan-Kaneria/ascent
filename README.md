@@ -3,15 +3,20 @@
 <p align="center">
   <a href="https://ascent-cp.netlify.app/#coach"><strong>Open the coach</strong></a> &nbsp; · &nbsp;
   <a href="https://ascent-cp.netlify.app/#oracle/CF%3A2297C">Try the Oracle</a> &nbsp; · &nbsp;
-  <a href="docs/ROADMAP.md">Training roadmap</a> &nbsp; · &nbsp;
+  <a href="examples/README.md">Ascent 12</a> &nbsp; · &nbsp;
+  <a href="docs/ROADMAP.md">Roadmap</a> &nbsp; · &nbsp;
   <a href="docs/GUIDE.md">User guide</a>
 </p>
 
-# Ascent
+# About Ascent
 
-**What should I practice in the next hour?** Ascent looks at your Codeforces and LeetCode submissions, the problems you needed help with, and how much energy you have today. It builds a timed session and explains why each problem made the cut.
+**Ascent is a free personal coach for competitive programming and quant trader interviews.** It turns your Codeforces and LeetCode submissions into a timed practice plan, then adjusts the next session based on what you solved alone, where you needed a hint and how much energy you have.
 
-Built for three goals — **Codeforces Candidate Master**, **LeetCode Guardian** and **quant trader interviews**. The coach, scoring models and interview drills are free to run locally with no API key.
+| Your goal | What to practice | Where to start |
+|---|---|---|
+| **Codeforces Candidate Master** | Solve unfamiliar problems under time pressure and track seven readiness checks on the way to 1900. | [Milestones](docs/ROADMAP.md#codeforces--1900) |
+| **LeetCode Guardian** | Review where you lost time in the last contest and choose a targeted retry. | [Contest review](docs/ROADMAP.md#leetcode--guardian) |
+| **Quant trader interviews** | Practice mental math, probability, counting, expected value and market making. Explain your reasoning aloud. | [Six interview questions](examples/README.md) |
 
 [![Tests](https://github.com/Ishaan-Kaneria/ascent/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Ishaan-Kaneria/ascent/actions/workflows/ci.yml)
 [![Python 3.10+](https://img.shields.io/badge/Python-3.10%2B-5751bc)](pyproject.toml)
@@ -20,6 +25,12 @@ Built for three goals — **Codeforces Candidate Master**, **LeetCode Guardian**
 [![A 60-minute session with a quant warm-up, a Codeforces review, a LeetCode problem and coaching after a tough round](docs/images/coach.png)](https://ascent-cp.netlify.app/#coach)
 
 *The [live demo](https://ascent-cp.netlify.app/) follows the maintainer’s public handles. [Use your own handles](#train-with-your-own-handles) to get recommendations from your history.*
+
+## Start with a pair of problems
+
+**[Ascent 12](examples/README.md)** is a six-session practice set you can try directly on GitHub. In the first session, solve [Cardboard for Pictures](https://codeforces.com/problemset/problem/1850/E) and [Minimum Speed to Arrive on Time](https://leetcode.com/problems/minimum-speed-to-arrive-on-time/). Then work out how many risk checks a trader needs to find a position limit.
+
+[Check your answer](examples/README.md#01--bounds) · [Get the importable sheet](examples/ascent-12.csv) · [See all sessions](examples/README.md)
 
 ## One hour with Ascent
 
@@ -94,7 +105,10 @@ Open `~/.ascent/dashboard.html`. Run `ascent sync` and `ascent dashboard` again 
 | [Scoring and evaluation](docs/MODELS.md) | Inspect the seven readiness checks and the models behind recommendations |
 | [Hosting and AI](docs/HOSTING.md) | Publish your own dashboard and understand what leaves your device |
 
-## Development
+## Contribute
+
+[Report a bug or propose a drill](https://github.com/Ishaan-Kaneria/ascent/issues/new/choose) · [Contribution guide](CONTRIBUTING.md) · [Release notes](CHANGELOG.md) · [Security](SECURITY.md)
+
 
 With Python and Node.js installed, run the offline tests against synthetic contest data.
 
@@ -103,4 +117,4 @@ python -m pip install -e '.[dev]'
 python -m pytest -q
 ```
 
-[MIT License](LICENSE)
+[Community guidelines](CODE_OF_CONDUCT.md) · [MIT License](LICENSE)

@@ -1,0 +1,22 @@
+name: Suggest a training improvement
+description: Propose a drill, a coaching change or a better practice flow.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: Which training decision is difficult today?
+      placeholder: I can solve a problem after reading a hint, but I struggle to recognize the pattern a week later.
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Walk through an example
+      description: Use fictional results. For a new drill, give an original question, an answer and a short derivation.
+    validations:
+      required: true
+  - type: textarea
+    id: success
+    attributes:
+      label: How would you know it helped?

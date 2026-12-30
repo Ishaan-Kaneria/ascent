@@ -1,0 +1,41 @@
+name: Report a bug
+description: Reproduce a wrong answer, a sync problem or a broken screen.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Issues are public. Use made-up handles and values. Remove tokens, local files and personal training history.
+        For sensitive reports, read the [security guide](https://github.com/Ishaan-Kaneria/ascent/security/policy).
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where did this happen?
+      options:
+        - Coach or timer
+        - Quant drills
+        - Oracle or recommendations
+        - Ratings or readiness
+        - Sync or live updates
+        - CLI or installation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: How can we reproduce it?
+      description: Include the command or clicks. For a grading error, include the generated question and the answer you entered.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What happened and what did you expect?
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      placeholder: Hosted demo on Firefox, local HTML on Chrome, or CLI on Python 3.12

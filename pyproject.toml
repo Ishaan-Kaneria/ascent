@@ -5,11 +5,20 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "ascent-cp"
 version = "1.0.0"
-description = "Evidence-based Codeforces / DSA trainer: real data, honest skill estimates, problems above your level."
+description = "Free personal coach for Codeforces, LeetCode and quant trader interviews with adaptive plans and timed drills."
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
 dependencies = []
+
+keywords = ["codeforces", "leetcode", "competitive-programming", "interview-preparation", "probability"]
+
+[project.urls]
+Homepage = "https://ascent-cp.netlify.app/"
+Repository = "https://github.com/Ishaan-Kaneria/ascent"
+Documentation = "https://github.com/Ishaan-Kaneria/ascent/blob/main/docs/GUIDE.md"
+Issues = "https://github.com/Ishaan-Kaneria/ascent/issues"
+Changelog = "https://github.com/Ishaan-Kaneria/ascent/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
