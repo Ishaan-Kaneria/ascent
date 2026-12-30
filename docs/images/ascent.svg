@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 294" width="1200" height="294" role="img" aria-labelledby="title desc">
+  <title id="title">Ascent</title>
+  <desc id="desc">A dotted trail climbs a moonlit mountain through the Codeforces milestones 1200, 1400, 1600 and 1900.</desc>
+  <defs>
+    <linearGradient id="night" x2="1" y2=".25">
+      <stop stop-color="#11152f"/><stop offset=".48" stop-color="#242959"/><stop offset="1" stop-color="#51499a"/>
+    </linearGradient>
+    <radialGradient id="sky">
+      <stop stop-color="#67f5da" stop-opacity=".88"/><stop offset="1" stop-color="#69e6ff" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rock" x1=".1" y1=".9" x2=".9" y2=".2">
+      <stop stop-color="#373180"/><stop offset=".65" stop-color="#6661d0"/><stop offset="1" stop-color="#a7c5ff"/>
+    </linearGradient>
+    <linearGradient id="shadow" x2=".85" y2=".5">
+      <stop stop-color="#201e62"/><stop offset="1" stop-color="#48429d"/>
+    </linearGradient>
+    <linearGradient id="mark" x2=".6" y2="1">
+      <stop stop-color="#b7fff6"/><stop offset="1" stop-color="#4cdcca"/>
+    </linearGradient>
+    <clipPath id="edge"><rect width="1200" height="294" rx="24"/></clipPath>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M48 0H0V48" fill="none" stroke="#dcdfff" stroke-opacity=".08"/>
+    </pattern>
+    <g id="star"><path d="M0-5 1-1 5 0 1 1 0 5-1 1-5 0-1-1Z" fill="#adfbf3"/></g>
+    <g id="point"><circle r="10" fill="#55ffe6" opacity=".17"/><circle r="5" fill="#93ffef" stroke="#20224d" stroke-width="2"/></g>
+  </defs>
+  <g clip-path="url(#edge)">
+    <rect width="1200" height="294" fill="url(#night)"/>
+    <rect x="485" width="720" height="294" fill="url(#grid)"/>
+    <ellipse cx="1080" cy="187" rx="409" ry="227" fill="url(#sky)"/>
+    <circle cx="1070" cy="119" r="72" fill="#dffff7"/>
+    <g fill="none" stroke="#defffb" opacity=".2">
+      <circle cx="1070" cy="119" r="85"/><circle cx="1070" cy="119" r="111"/>
+    </g>
+    <use href="#star" x="541" y="78"/><use href="#star" x="822" y="60"/><use href="#star" x="1162" y="48"/>
+    <path d="M441 294 629 171 675 190 808 98 862 143 911 128 1074 216 1175 130 1200 152V294Z" fill="#8781d6" opacity=".64"/>
+    <path d="M471 294 731 158 789 184 962 62 1063 146 1105 166 1200 241V294Z" fill="url(#rock)"/>
+    <path d="M962 62 935 148 965 173 887 294H1200V241L1105 166 1063 146Z" fill="url(#shadow)"/>
+    <path d="M858 136 962 62 1048 134 993 104 1009 132 961 94 918 141 931 104Z" fill="#ebfaff"/>
+    <path d="M962 62 1048 134 993 104 1009 132 961 94Z" fill="#bad1ff"/>
+    <path d="M369 294 628 203 711 242 771 219 860 252 979 179 1029 215 1080 201 1200 129V294Z" fill="#242652"/>
+    <path d="m807 294 145-76 81 33 98-54 69 27v70Z" fill="#151a38"/>
+    <path d="M468 294 568 248 644 255 751 192 815 203 851 158 900 131 962 62" fill="none" stroke="#78f5e1" stroke-width="3" stroke-linecap="round" stroke-dasharray="3 8"/>
+    <use href="#point" x="568" y="248"/><use href="#point" x="751" y="192"/><use href="#point" x="851" y="158"/><use href="#point" x="962" y="62"/>
+    <g fill="#fff" font-family="ui-monospace,monospace" font-size="17" font-weight="bold" text-anchor="middle">
+      <text x="553" y="230">1200</text><text x="737" y="172">1400</text><text x="825" y="148">1600</text>
+      <text x="962" y="40" fill="#a3fff0" font-size="21">1900</text>
+    </g>
+    <path d="M65 174 110 90 155 174H132L110 132 88 174Z" fill="url(#mark)"/>
+    <path d="M98 174 110 152 122 174Z" fill="#9890ff"/>
+    <text x="175" y="174" font-family="Inter,Arial,sans-serif" font-weight="bold" font-size="110" letter-spacing="-6" fill="white">ascent</text>
+    <text x="69" y="220" font-family="Arial,sans-serif" font-size="22" fill="#cdd7ff">Contest training &amp; quant interviews</text>
+  </g>
+</svg>
